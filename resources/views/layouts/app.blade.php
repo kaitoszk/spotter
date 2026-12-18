@@ -15,6 +15,7 @@
             <ul>
                 <li><a href="{{ route('home') }}">ホーム</a></li>
                 {{-- 各機能のリンクはここに追記する --}}
+                <li><a href="{{ route('exercises.index') }}">種目</a></li>
             </ul>
         </nav>
     </header>
