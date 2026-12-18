@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\BodyPart;
 use App\Models\Exercise;
+use Database\Seeders\ExerciseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ExerciseTest extends TestCase
@@ -90,7 +92,7 @@ class ExerciseTest extends TestCase
     /**
      * @param  array<string, string>  $input
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('invalidInputProvider')]
+    #[DataProvider('invalidInputProvider')]
     public function test_store_rejects_invalid_input(array $input, string $errorField): void
     {
         $this->post(route('exercises.store'), $input)
@@ -157,7 +159,7 @@ class ExerciseTest extends TestCase
     /**
      * @param  array<string, string>  $input
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('invalidInputProvider')]
+    #[DataProvider('invalidInputProvider')]
     public function test_update_rejects_invalid_input(array $input, string $errorField): void
     {
         $exercise = Exercise::factory()->create(['name' => '元の名前']);
@@ -188,8 +190,8 @@ class ExerciseTest extends TestCase
 
     public function test_seeder_can_run_twice(): void
     {
-        $this->seed(\Database\Seeders\ExerciseSeeder::class);
-        $this->seed(\Database\Seeders\ExerciseSeeder::class);
+        $this->seed(ExerciseSeeder::class);
+        $this->seed(ExerciseSeeder::class);
 
         $this->assertDatabaseCount('exercises', 18);
     }
