@@ -25,14 +25,18 @@ PHP はホストで直接実行する。Docker は MySQL のためだけに使�
 
 ## Worktree（並列開発）
 - main の作業フォルダ `spotter/` の隣に、機能ごとの worktree を置く（`spotter-a/` `spotter-b/` …）
+- worktree と DB の記号 a〜d は**作業場所の番号**として使い回す。機能の記号（A〜H）とは結びつけない（DB は spotter_a〜spotter_d の4つだけ作成済みのため）
+- worktree は同時に最大4つ（a〜d）。空いている記号を使う
 - worktree の作成・削除は人間が行う
-  - 作成例: `git worktree add ../spotter-a -b feat/2-exercises`（spotter/ で main を最新にしてから）
-- DB は worktree ごとに分ける。DB 名は `spotter_a` のように worktree の記号に合わせる（spotter / spotter_a〜spotter_d は MySQL 初回起動時に作成済み）
+  - 作成例: `git worktree add ../spotter-a -b feat/8-workouts`（spotter/ で main を最新にしてから）
+  - ブランチ名は `<prefix>/<issue番号>-<名前>`（例: `feat/8-workouts`、`chore/7-claude-md`）
+- DB は worktree ごとに分ける。DB 名は worktree の記号に合わせる（例: spotter-b なら spotter_b。spotter / spotter_a〜spotter_d は MySQL 初回起動時に作成済み）
 - 新しい worktree での初回準備（Claude が実行してよい）:
   1. `composer install`
   2. `cp ../spotter/.env .env`
   3. `sed -i '' 's/^DB_DATABASE=.*/DB_DATABASE=spotter_a/' .env`（記号は worktree に合わせる）
   4. `php artisan migrate`
+- 使い回した DB に、main と食い違う migration（マージされなかった前の機能のものなど）が残っていたら作り直しが必要。`migrate:fresh` は人間に確認してから実行する
 - worktree 内では `git switch main` をしない（main は spotter/ で使用中のため、git が拒否する）
 
 ## 機能一覧と並列の単位
@@ -45,8 +49,10 @@ PHP はホストで直接実行する。Docker は MySQL のためだけに使�
 | C | 体重記録 | 一覧（新しい順）・登録・編集・削除 | body_weights | なし |
 | B | ワークアウト記録 | 一覧・作成・詳細。詳細画面でセットの追加・編集・削除 | workouts, workout_sets | A |
 | D | 自己ベスト | 種目ごとの最大重量と、それを達成した日の一覧（1画面） | なし（集計のみ） | B |
+| H | ホームのダッシュボード | ホームに最新の体重・直近のワークアウト3件・今週のトレーニング回数を表示 | なし（集計のみ） | B・C |
 
-- A と C は並列で進めてよい。B は A のマージ後、D は B のマージ後に着手する
+- A と C は並列で進めてよい。B は A のマージ後、D と H は B のマージ後に着手する
+- D と H は B のマージ後に並列で進めてよい
 
 ## Conventions
 - テーブルは snake_case 複数形。PK は `$table->id()`、FK は `$table->foreignId()->constrained()` で型を揃える
@@ -66,6 +72,8 @@ PHP はホストで直接実行する。Docker は MySQL のためだけに使�
 - `resources/views/layouts/app.blade.php`: ナビのコメント位置に、自分の機能のリンクを1行追記する
 - `database/seeders/DatabaseSeeder.php`: 自分の Seeder の呼び出しを1行追記する
 
+このルール（および「担当外の機能のファイルに触らない」）の例外は、issue 本文で明示したときだけ認める。
+
 コンフリクトの解決は人間が行う（練習のため）。発生したら解決せずに、状況を報告して止まる。
 
 ## Testing
@@ -80,7 +88,7 @@ PHP はホストで直接実行する。Docker は MySQL のためだけに使�
 0. 詰める: 仕様に未決定が残る機能は、起票前に人間が `/grill-me` で詰める
 1. 起票: 合意した内容を `gh issue create` で issue にする
    - 本文は「目的 / やること / 受け入れ条件」の3見出し
-   - 1機能につき1 issue。担当の記号（A〜D）をタイトルに入れる（例: `[A] 種目マスタ`）
+   - 1機能につき1 issue。担当の記号（A〜H）をタイトルに入れる（例: `[A] 種目マスタ`）。機能以外の作業は種別を入れる（例: `[chore]`、`[CI]`）
 2. 着手: worktree 内で `gh issue view <番号>` を読む。ブランチは worktree 作成時に作られているので、新しく切らない
    - 初回なら「Worktree」の初回準備をする
 3. 計画: 大きめの変更は Plan Mode で計画を出し、合意してから実装する
@@ -138,5 +146,5 @@ PHP はホストで直接実行する。Docker は MySQL のためだけに使�
 
 補足:
 - セットの並び順カラムは持たない（id 順で表示する）
-- 使用中の種目を削除しようとしたときの画面表示は、B の実装時に決める
-- D の「達成日」は、種目ごとに最大重量の行を取る（greatest-n-per-group）。D の着手時に方針を決める
+- 使用中の種目の削除（B で実装）: `ExerciseController::destroy` で `$exercise->workoutSets()->exists()` を確かめる。使用中なら種目一覧へリダイレクトし、`status`「使用中のため削除できません」を表示する
+- D の達成日: `WorkoutSet` を Eloquent で取得し、Collection で種目ごとに最大重量の行を選ぶ（生SQLは書かない）。同じ重量が複数ある場合は、最初に達成した日（`performed_on` が最も早い日。同じ日なら id が小さい方）を採用する
