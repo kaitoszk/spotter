@@ -5,7 +5,7 @@
 @section('content')
     <h1>{{ $workout->performed_on->format('Y-m-d') }} のワークアウト</h1>
 
-    @if ($workout->memo)
+    @if ($workout->memo !== null)
         <p>{{ $workout->memo }}</p>
     @endif
 
