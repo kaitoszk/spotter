@@ -23,5 +23,6 @@ class DatabaseSeeder extends Seeder
         ]);
         $this->call(BodyWeightSeeder::class);
         $this->call(ExerciseSeeder::class);
+        $this->call(WorkoutSeeder::class);
     }
 }

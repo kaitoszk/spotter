@@ -52,6 +52,10 @@ class ExerciseController extends Controller
 
     public function destroy(Exercise $exercise): RedirectResponse
     {
+        if ($exercise->workoutSets()->exists()) {
+            return redirect()->route('exercises.index')->with('status', '使用中のため削除できません');
+        }
+
         $exercise->delete();
 
         return redirect()->route('exercises.index')->with('status', '種目を削除しました');
