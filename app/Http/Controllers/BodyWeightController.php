@@ -26,7 +26,7 @@ class BodyWeightController extends Controller
     {
         BodyWeight::create($request->validated());
 
-        return redirect()->route('body-weights.index')->with('status', '体重を記録しました。');
+        return redirect()->route('body-weights.index')->with('status', '体重を記録しました');
     }
 
     public function edit(BodyWeight $bodyWeight): View
@@ -38,13 +38,13 @@ class BodyWeightController extends Controller
     {
         $bodyWeight->update($request->validated());
 
-        return redirect()->route('body-weights.index')->with('status', '体重を更新しました。');
+        return redirect()->route('body-weights.index')->with('status', '体重を更新しました');
     }
 
     public function destroy(BodyWeight $bodyWeight): RedirectResponse
     {
         $bodyWeight->delete();
 
-        return redirect()->route('body-weights.index')->with('status', '体重を削除しました。');
+        return redirect()->route('body-weights.index')->with('status', '体重を削除しました');
     }
 }

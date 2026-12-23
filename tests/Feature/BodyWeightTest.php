@@ -54,11 +54,11 @@ class BodyWeightTest extends TestCase
         ]);
 
         $response->assertRedirect(route('body-weights.index'));
-        $response->assertSessionHas('status', '体重を記録しました。');
+        $response->assertSessionHas('status', '体重を記録しました');
         $this->assertDatabaseHas('body_weights', ['measured_on' => '2026-12-01', 'weight_kg' => '70.5']);
         $this->assertSame('70.5', BodyWeight::first()->weight_kg);
 
-        $this->followRedirects($response)->assertSee('体重を記録しました。');
+        $this->followRedirects($response)->assertSee('体重を記録しました');
     }
 
     public function test_store_accepts_integer_and_today(): void
@@ -172,7 +172,7 @@ class BodyWeightTest extends TestCase
         ]);
 
         $response->assertRedirect(route('body-weights.index'));
-        $response->assertSessionHas('status', '体重を更新しました。');
+        $response->assertSessionHas('status', '体重を更新しました');
         $this->assertDatabaseHas('body_weights', ['id' => $bodyWeight->id, 'measured_on' => '2026-12-02', 'weight_kg' => '69.8']);
     }
 
@@ -214,7 +214,7 @@ class BodyWeightTest extends TestCase
         $response = $this->delete(route('body-weights.destroy', $bodyWeight));
 
         $response->assertRedirect(route('body-weights.index'));
-        $response->assertSessionHas('status', '体重を削除しました。');
+        $response->assertSessionHas('status', '体重を削除しました');
         $this->assertDatabaseMissing('body_weights', ['id' => $bodyWeight->id]);
     }
 
