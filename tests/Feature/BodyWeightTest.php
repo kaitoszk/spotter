@@ -124,6 +124,26 @@ class BodyWeightTest extends TestCase
         $this->assertDatabaseCount('body_weights', 0);
     }
 
+    public function test_store_accepts_today_at_8am_in_japan(): void
+    {
+        $this->travelTo(new \DateTimeImmutable('2026-12-10 08:00:00', new \DateTimeZone('Asia/Tokyo')));
+
+        $this->post(route('body-weights.store'), ['measured_on' => '2026-12-10', 'weight_kg' => '70.0'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('body_weights', ['measured_on' => '2026-12-10']);
+    }
+
+    public function test_store_rejects_tomorrow_at_8am_in_japan(): void
+    {
+        $this->travelTo(new \DateTimeImmutable('2026-12-10 08:00:00', new \DateTimeZone('Asia/Tokyo')));
+
+        $this->post(route('body-weights.store'), ['measured_on' => '2026-12-11', 'weight_kg' => '70.0'])
+            ->assertSessionHasErrors(['measured_on' => '測定日は今日以前の日付にしてください。']);
+
+        $this->assertDatabaseCount('body_weights', 0);
+    }
+
     public function test_store_accepts_max_weight(): void
     {
         $this->post(route('body-weights.store'), ['measured_on' => '2026-12-01', 'weight_kg' => '999.9'])
