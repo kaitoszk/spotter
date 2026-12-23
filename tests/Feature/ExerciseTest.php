@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\BodyPart;
 use App\Models\Exercise;
+use App\Models\WorkoutSet;
 use Database\Seeders\ExerciseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -179,6 +180,19 @@ class ExerciseTest extends TestCase
         $response->assertRedirect(route('exercises.index'));
         $response->assertSessionHas('status', '種目を削除しました');
         $this->assertModelMissing($exercise);
+    }
+
+    public function test_destroy_rejects_exercise_in_use(): void
+    {
+        $exercise = WorkoutSet::factory()->create()->exercise;
+
+        $response = $this->delete(route('exercises.destroy', $exercise));
+
+        $response->assertRedirect(route('exercises.index'));
+        $response->assertSessionHas('status', '使用中のため削除できません');
+        $this->assertModelExists($exercise);
+
+        $this->followRedirects($response)->assertSee('使用中のため削除できません');
     }
 
     public function test_nav_has_link_to_exercises(): void
