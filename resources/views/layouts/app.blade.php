@@ -18,6 +18,7 @@
                 <li><a href="{{ route('body-weights.index') }}">体重</a></li>
                 <li><a href="{{ route('exercises.index') }}">種目</a></li>
                 <li><a href="{{ route('workouts.index') }}">ワークアウト</a></li>
+                <li><a href="{{ route('personal-records.index') }}">自己ベスト</a></li>
             </ul>
         </nav>
     </header>
